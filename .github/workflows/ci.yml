@@ -1,0 +1,34 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Tests
+        run: npm test
+        env:
+          PORT: 5000
+          NODE_ENV: test
+          CLIENT_URL: http://localhost:5173
+          MONGODB_URI: mongodb://127.0.0.1:27017/fsd_exam_test
+          JWT_SECRET: github_actions_test_secret_key_123456789
+          JWT_EXPIRES_IN: 1d
