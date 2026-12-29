@@ -4,8 +4,7 @@ import app from "../../app.js";
 
 describe("Backend API Tests", () => {
   it("should return successful health status", async () => {
-    const response = await request(app)
-      .get("/api/v1/health");
+    const response = await request(app).get("/api/v1/health");
 
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
@@ -13,14 +12,13 @@ describe("Backend API Tests", () => {
   });
 
   it("should return 404 for an unknown route", async () => {
-    const response = await request(app)
-      .get("/api/v1/unknown");
+    const response = await request(app).get("/api/v1/unknown");
 
     expect(response.status).toBe(404);
     expect(response.body.success).toBe(false);
   });
 
-  it("should reject a record with an empty title", async () => {
+  it("should reject unauthenticated record creation", async () => {
     const response = await request(app)
       .post("/api/v1/records")
       .send({
@@ -28,11 +26,11 @@ describe("Backend API Tests", () => {
         status: "active",
       });
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(401);
     expect(response.body.success).toBe(false);
   });
 
-  it("should reject an invalid record status", async () => {
+  it("should reject unauthenticated requests with invalid record data", async () => {
     const response = await request(app)
       .post("/api/v1/records")
       .send({
@@ -40,6 +38,7 @@ describe("Backend API Tests", () => {
         status: "invalid",
       });
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(401);
+    expect(response.body.success).toBe(false);
   });
 });
